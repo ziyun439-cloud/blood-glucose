@@ -1,0 +1,329 @@
+/* 全局样式*/
+page {
+  background-color: #ffffff;
+  font-size: 30rpx;
+  color: #333333;
+  padding: 30rpx 25rpx 60rpx;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 页面标题 */
+.page-title {
+  font-size: 42rpx;
+  font-weight: 600;
+  color: #1677FF;
+  margin-bottom: 35rpx;
+  text-align: center;
+  letter-spacing: 2rpx;
+}
+
+/* 表单容器*/
+.form-container {
+  background-color: #ffffff;
+  border: 1rpx solid #f0f5ff;
+  border-radius: 24rpx;
+  padding: 35rpx 30rpx;
+  box-shadow: 0 8rpx 24rpx rgba(22, 119, 255, 0.03);
+  margin-bottom: 40rpx;
+}
+
+/* 表单项：统一间距 */
+.form-item {
+  margin-bottom: 35rpx;
+}
+
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 表单标签 */
+.form-label {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #1d2129;
+  margin-bottom: 18rpx;
+  position: relative;
+  padding-left: 12rpx;
+}
+.form-label::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12rpx;
+  width: 6rpx;
+  height: 20rpx;
+  background-color: #1677FF;
+  border-radius: 3rpx;
+}
+
+/* 选择器容器*/
+.picker-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 80rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 0 25rpx;
+  transition: all 0.3s ease;
+}
+
+.picker-wrap:active {
+  background-color: #f0f5ff;
+}
+
+.picker-text {
+  font-size: 31rpx;
+  color: #333;
+}
+
+.icon-arrow {
+  width: 28rpx;
+  height: 28rpx;
+  opacity: 0.5;
+}
+
+/* 正常范围提示 */
+.range-tip {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #6b778c;
+  padding-left: 12rpx;
+}
+
+.icon-info {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 10rpx;
+  opacity: 0.6;
+}
+
+/* 输入框 */
+.input-field {
+  width: 100%;
+  height: 80rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 0 25rpx;
+  box-sizing: border-box;
+  font-size: 31rpx;
+  color: #333;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.input-field:focus {
+  background-color: #f0f5ff;
+  box-shadow: 0 0 0 4rpx rgba(22, 119, 255, 0.15);
+  outline: none;
+}
+
+/* 文本域 */
+.textarea-field {
+  width: 100%;
+  min-height: 150rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 25rpx;
+  box-sizing: border-box;
+  font-size: 31rpx;
+  color: #333;
+  border: none;
+  line-height: 1.8;
+  transition: all 0.3s ease;
+}
+
+.textarea-field:focus {
+  background-color: #f0f5ff;
+  box-shadow: 0 0 0 4rpx rgba(22, 119, 255, 0.15);
+  outline: none;
+}
+
+/* 提交按钮*/
+.submit-btn {
+  background: linear-gradient(135deg, #1677FF 0%, #0F62D9 100%);
+  color: #ffffff;
+  font-size: 34rpx;
+  font-weight: 600;
+  height: 98rpx;
+  line-height: 98rpx;
+  border-radius: 28rpx;
+  margin-bottom: 45rpx;
+  box-shadow: 0 12rpx 24rpx rgba(22, 119, 255, 0.18);
+  transition: all 0.3s ease;
+}
+
+.submit-btn::after {
+  border: none;
+}
+
+/* 按钮hover效果 */
+.submit-btn-hover {
+  background: linear-gradient(135deg, #0F62D9 0%, #0A4DA2 100%);
+  box-shadow: 0 16rpx 32rpx rgba(22, 119, 255, 0.25);
+  transform: translateY(-2rpx);
+}
+
+/* 记录区域标题 */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22rpx;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1d2129;
+}
+
+.section-count {
+  font-size: 26rpx;
+  color: #1677FF;
+  background-color: #f0f5ff;
+  padding: 4rpx 16rpx;
+  border-radius: 18rpx;
+}
+
+/* 记录列表 */
+.record-list {
+  width: 100%;
+}
+
+/* 记录卡片*/
+.record-card {
+  background-color: #ffffff;
+  border: 1rpx solid #f0f5ff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(22, 119, 255, 0.02);
+  transition: all 0.3s ease;
+}
+
+.record-card-hover {
+  box-shadow: 0 8rpx 24rpx rgba(22, 119, 255, 0.08);
+  transform: translateY(-2rpx);
+}
+
+/* 记录卡片头部 */
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22rpx;
+}
+
+.record-time {
+  font-size: 29rpx;
+  font-weight: 500;
+  color: #1d2129;
+}
+
+/* 记录标签 */
+.record-tag {
+  padding: 8rpx 20rpx;
+  border-radius: 22rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.record-tag.normal {
+  background-color: #e6f7ef;
+  color: #00b42a;
+}
+
+.record-tag.high {
+  background-color: #fff1f0;
+  color: #f53f3f;
+}
+
+.record-tag.low {
+  background-color: #fff7e6;
+  color: #ff7d00;
+}
+
+/* 记录卡片身体 */
+.record-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  flex-wrap: wrap;
+}
+
+.value-wrap {
+  display: flex;
+  align-items: baseline;
+}
+
+.value-label {
+  font-size: 28rpx;
+  color: #6b778c;
+  margin-right: 12rpx;
+}
+
+.record-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.record-value.normal {
+  color: #00b42a;
+}
+
+.record-value.high {
+  color: #f53f3f;
+}
+
+.record-value.low {
+  color: #ff7d00;
+}
+
+.unit {
+  font-size: 28rpx;
+  color: #6b778c;
+  margin-left: 8rpx;
+}
+
+.normal-range {
+  font-size: 26rpx;
+  color: #6b778c;
+  background-color: #f8f9fa;
+  padding: 6rpx 16rpx;
+  border-radius: 16rpx;
+}
+
+/* 记录卡片底部（备注） */
+.record-footer {
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f5ff;
+}
+
+.footer-label {
+  font-size: 28rpx;
+  color: #6b778c;
+  margin-right: 12rpx;
+}
+
+.footer-content {
+  font-size: 28rpx;
+  color: #333;
+}
+/* 统一宽度容器*/
+.content-block {
+  width: calc(100% - 180rpx); /* 原是 calc(100% - 50rpx)，减少左右间距 */
+  margin: 0 auto 40rpx; /* 水平居中，底部间距不变 */
+  display: block; 
+  box-sizing: border-box; 
+}
+.container {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}

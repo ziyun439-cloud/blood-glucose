@@ -1,0 +1,88 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-title">每日血糖记录</view>
+
+  <!-- 表单区域：套上content-block -->
+  <view class="content-block">
+    <view class="form-container">
+      <!-- 测量时间 -->
+      <view class="form-item">
+        <label class="form-label">测量时间</label>
+        <picker mode="datetime" value="{{measureTime}}" bindchange="onTimeChange">
+          <view class="picker-wrap">
+            <text class="picker-text">{{measureTime || '点击选择测量时间'}}</text>
+            <image class="icon-arrow" src="/images/icon-arrow-right.png" mode="widthFix"></image>
+          </view>
+        </picker>
+      </view>
+      <!-- 测量类型 -->
+      <view class="form-item">
+        <label class="form-label">测量类型</label>
+        <picker mode="selector" range="{{measureTypes}}" value="{{measureTypeIndex}}" bindchange="onTypeChange">
+          <view class="picker-wrap">
+            <text class="picker-text">{{measureTypes[measureTypeIndex]}}</text>
+            <image class="icon-arrow" src="/images/icon-arrow-right.png" mode="widthFix"></image>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 血糖值输入 -->
+      <view class="form-item">
+        <label class="form-label">血糖值 (mmol/L)</label>
+        <input 
+          type="number" 
+          placeholder="例: 5.6" 
+          bindinput="onValueInput" 
+          value="{{bloodGlucoseValue}}" 
+          class="input-field"
+          placeholder-style="color: #c9c9c9;"
+        />
+      </view>
+
+      <!-- 备注输入 -->
+      <view class="form-item">
+        <label class="form-label">备注</label>
+        <textarea 
+          placeholder="记录饮食、运动、用药等情况" 
+          bindinput="onRemarkInput" 
+          value="{{remark}}" 
+          class="textarea-field"
+          placeholder-style="color: #c9c9c9;"
+          maxlength="50"
+        />
+      </view>
+    </view>
+  </view>
+  <!-- 提交按钮：渐变+阴影 -->
+  <button class="submit-btn" bindtap="submitRecord" hover-class="submit-btn-hover">
+    提交
+  </button>
+  
+  <!-- 最近记录列表：精致卡片+hover效果 -->
+  <view class="record-section" wx:if="{{records.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最近5条记录</text>
+      <text class="section-count">{{records.length}}/5</text>
+    </view>
+    <scroll-view scroll-y class="record-list" style="height: 340rpx;">
+      <view class="record-card" wx:for="{{records}}" wx:key="id" hover-class="record-card-hover">
+        <view class="record-header">
+          <view class="record-time">{{item.measureTime}}</view>
+          <view class="record-tag {{item.status}}">{{item.measureType}}</view>
+        </view>
+        <view class="record-body">
+          <view class="value-wrap">
+            <text class="value-label">血糖值：</text>
+            <text class="record-value {{item.status}}">{{item.value}}</text>
+            <text class="unit"> mmol/L</text>
+          </view>
+          <text class="normal-range">正常：{{item.normalRange}}</text>
+        </view>
+        <view class="record-footer" wx:if="{{item.remark}}">
+          <text class="footer-label">备注：</text>
+          <text class="footer-content">{{item.remark}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

@@ -1,0 +1,426 @@
+.mine-container {
+  padding: 20rpx;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 用户信息卡片 */
+.user-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+}
+
+.user-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.user-detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.user-type {
+  font-size: 24rpx;
+  color: #1677FF;
+  background: #f0f7ff;
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+  display: inline-block;
+  width: fit-content;
+}
+
+.edit-btn {
+  background: #1677FF;
+  color: white;
+  border-radius: 6rpx;
+  padding: 8rpx 16rpx;
+  font-size: 24rpx;
+}
+
+/* 健康类型卡片 */
+.type-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.card-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333333;
+  margin-bottom: 20rpx;
+}
+
+.picker-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+  border: 1rpx solid #e0e0e0;
+}
+
+.picker-label {
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.picker-value {
+  font-size: 26rpx;
+  color: #1677FF;
+  font-weight: bold;
+  margin-right: 10rpx;
+}
+
+.picker-arrow {
+  font-size: 20rpx;
+  color: #999;
+}
+
+.save-btn {
+  background: #1677FF;
+  color: white;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  width: 100%;
+  margin-top: 10rpx;
+}
+
+/* 类型切换提示 */
+.type-tips {
+  background: #f0f7ff;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+  display: flex;
+  align-items: flex-start;
+}
+
+.tips-icon {
+  font-size: 28rpx;
+  margin-right: 12rpx;
+  color: #1677FF;
+}
+
+.tips-text {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.4;
+  flex: 1;
+}
+
+/* 血糖范围卡片 */
+.range-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.range-list {
+  margin-top: 20rpx;
+}
+
+.range-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.range-item:last-child {
+  border-bottom: none;
+}
+
+.range-type {
+  font-size: 26rpx;
+  color: #333333;
+}
+
+.range-value {
+  font-size: 26rpx;
+  color: #1677FF;
+  font-weight: bold;
+}
+
+/* 统计卡片 */
+.stats-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  justify-content: space-around;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666666;
+  margin-bottom: 8rpx;
+}
+
+.stat-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+/* 退出登录 */
+.logout-section {
+  text-align: center;
+  margin-top: 40rpx;
+}
+
+.logout-btn {
+  background: #fff;
+  color: #FF4D4F;
+  border: 2rpx solid #FF4D4F;
+  border-radius: 8rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  width: 60%;
+}
+
+.logout-tips {
+  display: block;
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 12rpx;
+}
+/* 在mine.wxss中添加以下样式 */
+
+/* 下一餐建议相关样式 */
+.advice-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.advice-count {
+  display: flex;
+  align-items: baseline;
+}
+
+.count-number {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1677FF;
+  margin-right: 8rpx;
+}
+
+.count-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.advice-unread .unread-badge {
+  background-color: #FF4D4F;
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+}
+
+/* 建议历史弹窗 */
+.advice-item {
+  background: white;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  position: relative;
+  border-left: 6rpx solid #1677FF;
+}
+
+.advice-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.advice-item-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.advice-item-badge {
+  font-size: 22rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+}
+
+.advice-item-content {
+  margin-bottom: 16rpx;
+}
+
+.advice-item-value {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 8rpx;
+}
+
+.value-label {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.value-number {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1677FF;
+}
+
+.advice-item-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.advice-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20rpx;
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: #1677FF;
+  font-size: 26rpx;
+  padding: 8rpx 16rpx;
+}
+
+.btn-danger {
+  color: #FF4D4F;
+}
+
+.unread-dot {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  width: 12rpx;
+  height: 12rpx;
+  background-color: #FF4D4F;
+  border-radius: 50%;
+}
+
+/* 建议详情弹窗 */
+.advice-detail {
+  width: 90%;
+  max-height: 80vh;
+}
+
+.advice-detail-header {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.advice-status-badge {
+  display: inline-block;
+  padding: 8rpx 24rpx;
+  border-radius: 24rpx;
+  font-size: 26rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.advice-detail-time {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.advice-detail-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 40rpx;
+  color: #333;
+}
+
+.advice-detail-section {
+  margin-bottom: 30rpx;
+}
+
+.advice-detail-section .section-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.advice-detail-section .section-content {
+  font-size: 26rpx;
+  color: #555;
+  line-height: 1.6;
+  background: #f9f9f9;
+  padding: 20rpx;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #1677FF;
+}
+
+.advice-detail-footer {
+  text-align: center;
+  margin-top: 40rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #eee;
+}
+
+.footer-text {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 状态颜色 */
+.status-low {
+  background-color: rgba(22, 119, 255, 0.1);
+  color: #1677FF;
+}
+
+.status-normal {
+  background-color: rgba(82, 196, 26, 0.1);
+  color: #52C41A;
+}
+
+.status-high {
+  background-color: rgba(255, 77, 79, 0.1);
+  color: #FF4D4F;
+}

@@ -1,0 +1,154 @@
+<!-- pages/analysis/analysis.wxml -->
+<view class="analysis-container">
+  <!-- 顶部控制栏 -->
+  <view class="control-bar">
+    <text class="title">血糖健康管理</text>
+    <picker 
+      class="date-picker" 
+      range="{{dateRange}}" 
+      value="{{currentRangeIndex}}" 
+      bindchange="onDateRangeChange"
+    >
+      <view class="picker-content">
+        {{currentRangeText}}
+        <text class="picker-arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 总体统计 -->
+  <view class="summary-section">
+    <view class="summary-grid">
+      <view class="stat-item">
+        <text class="stat-label">总测量数</text>
+        <text class="stat-value">{{summary.totalRecords}}次</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">平均血糖</text>
+        <text class="stat-value">
+          <!-- 移除条件判断，直接显示 -->
+          {{summary.avgGlucose}}mmol/L
+        </text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">预估糖化</text>
+        <text class="stat-value">
+          <!-- 移除条件判断，直接显示 -->
+          {{summary.estimatedHba1c}}%
+        </text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">总体状态</text>
+        <text class="stat-value {{summary.overallStatusClass}}">
+          {{summary.overallStatus}}
+        </text>
+      </view>
+    </view>
+    
+    <!-- 状态分布 -->
+    <view class="status-distribution">
+      <view class="status-item">
+        <text class="status-count">{{statusCounts.low}}次</text>
+        <text class="status-label">偏低</text>
+      </view>
+      <view class="status-item">
+        <text class="status-count">{{statusCounts.normal}}次</text>
+        <text class="status-label">正常</text>
+      </view>
+      <view class="status-item">
+        <text class="status-count">{{statusCounts.high}}次</text>
+        <text class="status-label">偏高</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分隔线 -->
+  <view class="divider"></view>
+
+  <!-- 详细分析表格 -->
+  <view class="analysis-table">
+    <view class="table-header">
+      <view class="table-cell" style="width: 25%;">测量类型</view>
+      <view class="table-cell" style="width: 20%;">平均值</view>
+      <view class="table-cell" style="width: 20%;">测量次数</view>
+      <view class="table-cell" style="width: 20%;">状态</view>
+      <view class="table-cell" style="width: 15%;">频次</view>
+    </view>
+
+    <view class="table-body">
+      <block wx:for="{{tableData}}" wx:key="type">
+        <view 
+          class="table-row {{index % 2 === 0 ? 'even-row' : 'odd-row'}}" 
+          data-index="{{index}}"
+          bindtap="viewTypeDetail"
+        >
+          <view class="table-cell" style="width: 25%;">
+            <text class="cell-text">{{item.type}}</text>
+          </view>
+          <view class="table-cell" style="width: 20%;">
+            <text class="cell-text value-cell">
+              <!-- 修复这里：去掉条件判断，直接显示格式化后的值 -->
+              {{item.avgValue === '--' ? '--' : item.avgValue.toFixed(1)}}
+            </text>
+          </view>
+          <view class="table-cell" style="width: 20%;">
+            <text class="cell-text">{{item.count}}</text>
+          </view>
+          <view class="table-cell" style="width: 20%;">
+            <text class="cell-text status-cell {{item.statusClass}}" style="color: {{item.color}};">
+              {{item.status}}
+            </text>
+          </view>
+          <view class="table-cell" style="width: 15%;">
+            <text class="cell-text chart-cell">{{item.chart}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 分隔线 -->
+  <view class="divider"></view>
+
+  <!-- 分析说明 -->
+  <view class="tips-section">
+    <text class="tips-title">分析说明</text>
+    <text class="tips-content">数据统计基于{{currentRangeText}}的记录，点击表格行可查看详细记录</text>
+  </view>
+
+  <!-- 详情弹窗 -->
+  <view wx:if="{{showDetail}}" class="detail-modal">
+    <view class="modal-overlay" bindtap="closeDetail"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">{{detailData.type}}血糖记录详情</text>
+        <text class="modal-close" bindtap="closeDetail">×</text>
+      </view>
+      <view class="modal-body">
+        <view wx:if="{{detailData.records.length === 0}}" class="empty-detail">
+          <text>暂无记录</text>
+        </view>
+        <view wx:else class="detail-list">
+          <block wx:for="{{detailData.records}}" wx:key="id">
+            <view class="detail-item">
+              <view class="detail-left">
+                <text class="detail-value">{{item.value.toFixed(1)}}</text>
+                <text class="detail-unit">mmol/L</text>
+              </view>
+              <view class="detail-middle">
+                <text class="detail-time">{{item.measureTime.slice(11, 16)}}</text>
+                <text class="detail-date">{{item.measureTime.slice(0, 10)}}</text>
+              </view>
+              <view class="detail-right">
+                <text class="detail-status {{item.status}}">
+                  {{item.status === 'low' ? '偏低' : (item.status === 'high' ? '偏高' : '正常')}}
+                </text>
+                <text class="detail-remark" wx:if="{{item.remark}}">{{item.remark}}</text>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

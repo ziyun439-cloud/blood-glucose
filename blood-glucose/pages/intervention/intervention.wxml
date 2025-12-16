@@ -1,0 +1,135 @@
+<!-- pages/intervention/intervention.wxml -->
+<view class="intervention-container">
+  <!-- 个性化建议 -->
+  <view class="personalized-card">
+    <view class="card-header">
+      <text class="card-title">个性化建议</text>
+      <text class="card-subtitle" wx:if="{{userTypeName}}">{{userTypeName}}</text>
+    </view>
+    
+    <view class="advice-content">
+      <text class="advice-text">{{personalizedAdvice}}</text>
+    </view>
+  </view>
+
+  <!-- 通用干预建议 -->
+  <view class="intervention-list">
+    <block wx:for="{{interventionList}}" wx:key="id">
+      <view class="intervention-item">
+        <view class="item-header">
+          <text class="item-title">{{item.title}}</text>
+        </view>
+        
+        <view class="item-content">
+          <block wx:for="{{item.content}}" wx:key="index">
+            <view class="content-item">
+              <text class="bullet">•</text>
+              <text class="content-text">{{item}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>
+<!-- 在intervention.wxml文件中的合适位置添加以下内容 -->
+
+<!-- 下一餐建议卡片 -->
+<view class="section" wx:if="{{userInfo.username && nextMealAdvice}}">
+  <view class="section-header">
+    <view class="section-title">下一餐建议</view>
+    <view class="section-subtitle">基于您最近的餐后血糖</view>
+  </view>
+  
+  <view class="card advice-card">
+    <view class="advice-card-header">
+      <view class="advice-card-title">{{nextMealAdvice.advice.title}}</view>
+      <view class="advice-card-badge {{nextMealAdvice.status === 'low' ? 'status-low' : nextMealAdvice.status === 'high' ? 'status-high' : 'status-normal'}}">
+        {{nextMealAdvice.status === 'low' ? '偏低' : nextMealAdvice.status === 'high' ? '偏高' : '正常'}}
+      </view>
+    </view>
+    
+    <view class="advice-card-content">
+      <view class="advice-card-value">
+        <text>餐后血糖：</text>
+        <text class="value-number">{{nextMealAdvice.recordValue}} mmol/L</text>
+      </view>
+      <view class="advice-card-time">
+        {{nextMealAdvice.recordTime}}
+      </view>
+    </view>
+    
+    <view class="advice-card-summary">
+      {{nextMealAdvice.advice.mainFood.substring(0, 40)}}...
+    </view>
+    
+    <view class="advice-card-actions">
+      <button class="btn-primary" bindtap="showNextMealAdvice">
+        查看完整建议
+      </button>
+      <view class="unread-dot" wx:if="{{hasUnreadAdvice}}"></view>
+    </view>
+  </view>
+</view>
+
+<!-- 下一餐建议详情弹窗 -->
+<view class="modal-overlay" wx:if="{{showNextMealAdvice}}" bindtap="closeNextMealAdvice">
+  <view class="modal-content advice-detail" catchtap="stopPropagation">
+    <view class="modal-header">
+      <view class="modal-title">下一餐饮食建议</view>
+      <button class="btn-close" bindtap="closeNextMealAdvice">×</button>
+    </view>
+    
+    <scroll-view class="modal-body" scroll-y wx:if="{{nextMealAdvice}}">
+      <view class="advice-detail-header">
+        <view class="advice-status-badge {{nextMealAdvice.status === 'low' ? 'status-low' : nextMealAdvice.status === 'high' ? 'status-high' : 'status-normal'}}">
+          {{nextMealAdvice.status === 'low' ? '偏低' : nextMealAdvice.status === 'high' ? '偏高' : '正常'}}
+        </view>
+        <view class="advice-detail-time">
+          基于 {{nextMealAdvice.recordTime}} 的餐后血糖 {{nextMealAdvice.recordValue}} mmol/L
+        </view>
+      </view>
+      
+      <view class="advice-detail-title">{{nextMealAdvice.advice.title}}</view>
+      
+      <view class="advice-detail-section">
+        <view class="section-title">🍚 主食建议</view>
+        <view class="section-content">{{nextMealAdvice.advice.mainFood}}</view>
+      </view>
+      
+      <view class="advice-detail-section">
+        <view class="section-title">🥩 蛋白质建议</view>
+        <view class="section-content">{{nextMealAdvice.advice.protein}}</view>
+      </view>
+      
+      <view class="advice-detail-section">
+        <view class="section-title">🥦 蔬菜建议</view>
+        <view class="section-content">{{nextMealAdvice.advice.vegetable}}</view>
+      </view>
+      
+      <view class="advice-detail-section">
+        <view class="section-title">🍎 水果建议</view>
+        <view class="section-content">{{nextMealAdvice.advice.fruit}}</view>
+      </view>
+
+      <view class="exercise-detail-section">
+        <view class="section-label">🏃 运动建议</view>
+        <view class="exercise-content">{{nextMealAdvice.advice.exercise}}</view>
+      </view>
+      
+      <view class="advice-detail-section">
+        <view class="section-title">💡 温馨提示</view>
+        <view class="section-content">{{nextMealAdvice.advice.tips}}</view>
+      </view>
+      
+      <view class="advice-detail-actions">
+        <button class="btn-primary" bindtap="markAdviceAsRead" wx:if="{{hasUnreadAdvice}}">
+          标记为已读
+        </button>
+        <button class="btn-text" bindtap="gotoRecord">
+          记录血糖
+        </button>
+      </view>
+    </scroll-view>
+  </view>
+</view>
