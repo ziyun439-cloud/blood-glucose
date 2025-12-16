@@ -184,58 +184,62 @@ App({
   },
 
   // 生成下一餐建议
-// 生成下一餐建议（使用豆包API）
-generateNextMealAdvice(record) {
-  const userType = record.userType || this.globalData.userInfo.userType;
-  const value = record.value;
+  generateNextMealAdvice(record) {
+    const userType = record.userType || this.globalData.userInfo.userType;
+    const value = record.value;
+    
+    if (!userType) return;
+    
+    this.getDoubaoAdvice(record)
+      .then(aiAdvice => {
+        // 1. 打印AI返回的原始建议（排查是否有exercise字段）
+        console.log('【建议生成-AI原始返回】：', aiAdvice);
   
-  if (!userType) return;
+        const ranges = this.globalData.bloodSugarRanges[userType];
+        let status = 'normal';
+        if (value < ranges.postMeal.min) status = 'low';
+        else if (value > ranges.postMeal.max) status = 'high';
+        
+        const mealAdvice = {
+          id: 'advice_' + Date.now(),
+          recordId: record.id,
+          recordValue: value,
+          recordTime: record.measureTime,
+          userType: userType,
+          status: status,
+          advice: {
+            title: aiAdvice.title || (status === 'high' ? '血糖偏高建议' : status === 'low' ? '血糖偏低建议' : '正常血糖建议'),
+            mainFood: aiAdvice.diet.mainFood,
+            protein: aiAdvice.diet.protein,
+            vegetable: aiAdvice.diet.vegetable,
+            fruit: aiAdvice.diet.fruit,
+            exercise: aiAdvice.exercise, // 运动建议字段
+            tips: aiAdvice.tips
+          },
+          generateTime: Date.now(),
+          isRead: false
+        };
   
-  // 调用豆包API获取建议
-  this.getDoubaoAdvice(record)
-    .then(aiAdvice => {
-      // 确定状态
-      const ranges = this.globalData.bloodSugarRanges[userType];
-      let status = 'normal';
-      if (value < ranges.postMeal.min) status = 'low';
-      else if (value > ranges.postMeal.max) status = 'high';
-      
-      // 生成建议对象（整合AI建议）
-      const mealAdvice = {
-        id: 'advice_' + Date.now(),
-        recordId: record.id,
-        recordValue: value,
-        recordTime: record.measureTime,
-        userType: userType,
-        status: status,
-        advice: {
-          title: aiAdvice.title,
-          mainFood: aiAdvice.diet.mainFood,
-          protein: aiAdvice.diet.protein,
-          vegetable: aiAdvice.diet.vegetable,
-          fruit: aiAdvice.diet.fruit,
-          exercise: aiAdvice.exercise, // 新增运动建议
-          tips: aiAdvice.tips
-        },
-        generateTime: Date.now(),
-        isRead: false
-      };
-      
-      // 保存建议历史（原有逻辑不变）
-      const history = this.globalData.mealAdviceHistory || [];
-      history.unshift(mealAdvice);
-      if (history.length > 30) history.pop();
-      
-      this.globalData.mealAdviceHistory = history;
-      wx.setStorageSync('mealAdviceHistory', history);
-      
-      // 显示建议提醒
-      this.showAdviceNotification(mealAdvice);
-    })
-    .catch(err => {
-      console.error('生成建议失败', err);
-    });
-},
+        // 2. 打印最终生成的建议对象（重点看advice.exercise）
+        console.log('【建议生成-最终对象】：', mealAdvice);
+        console.log('【建议生成-运动建议字段】：', mealAdvice.advice.exercise);
+  
+        // 保存建议历史...
+        const history = this.globalData.mealAdviceHistory || [];
+        history.unshift(mealAdvice);
+        if (history.length > 30) history.pop();
+        this.globalData.mealAdviceHistory = history;
+        wx.setStorageSync('mealAdviceHistory', history);
+  
+        // 3. 打印保存后的全局数据（排查存储是否成功）
+        console.log('【建议生成-全局历史数据】：', this.globalData.mealAdviceHistory);
+        
+        this.showAdviceNotification(mealAdvice);
+      })
+      .catch(err => {
+        console.error('【建议生成失败】：', err);
+      });
+  },
 
 // 显示建议通知
 showAdviceNotification(advice) {
@@ -603,110 +607,192 @@ showAdviceNotification(advice) {
       this.showLoginModal();
     }, 300);
   },
+  
 
+// 1. 时间戳格式化（智谱接口规范要求）
+formatDate(date) {
+  if (!(date instanceof Date)) date = new Date(date); // 兼容时间戳/字符串入参
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+},
 
-   // 豆包API配置（请替换为实际密钥）
-  DOUBAO_CONFIG:{
-  apiKey: 'ZY',
-  secretKey: '60dd03ea-5e6a-4cf8-a2d1-9e041a441fce',
-  endpoint: 'https://ark.cn-beijing.volces.com/api/v3/chat/completions'
-  },
+// 2. 生成请求头nonce（随机字符串，符合接口安全规范）
+generateNonce() {
+  const randomStr = () => Math.random().toString(36).substring(2, 15);
+  return randomStr() + randomStr(); // 确保长度足够（26位）
+},
 
-// 生成豆包API认证Token（简化版，实际需按官方签名算法实现）
-  getDoubaoAuthToken() {
-    return `Bearer ${btoa(this.DOUBAO_CONFIG.apiKey + ':' + this.DOUBAO_CONFIG.secretKey)}`;
-  },
+// 3. 核心方法：调用GLM-4.6V-Flash获取血糖建议（全链路容错）
+getDoubaoAdvice(record) {
+  // 入参校验：避免空值导致接口异常
+  if (!record || !record.value) {
+    return Promise.resolve(this.getFallbackAdvice({ status: 'normal', userType: '成人' }));
+  }
 
-  // 3. 修复async方法写法（核心修改）
-  getDoubaoAdvice(latestRecord) {
-    // 用async函数包裹逻辑，返回Promise
-    const asyncFn = async () => {
-      try {
-        // 构造提示词（保持原逻辑）
-        const userTypeMap = {
-          adult: '一般成人',
-          elder: '老年人（≥65岁）',
-          pregnant: '妊娠期女性'
-        };
-        const userTypeText = userTypeMap[latestRecord.userType] || '一般成人';
-        const prompt = `
-          作为专业的血糖管理健康顾问，请根据以下信息提供下一餐的饮食建议和运动建议：
-          - 用户类型：${userTypeText}
-          - 最新血糖值：${latestRecord.value} mmol/L（${latestRecord.measureType}测量）
-          - 血糖状态：${latestRecord.status === 'high' ? '偏高' : latestRecord.status === 'low' ? '偏低' : '正常'}
-          
-          请按以下格式返回（使用JSON）：
-          {
-            "title": "建议标题（如：血糖偏高饮食运动建议）",
-            "diet": {
-              "mainFood": "主食建议",
-              "protein": "蛋白质建议",
-              "vegetable": "蔬菜建议",
-              "fruit": "水果建议"
-            },
-            "exercise": "运动建议（包括类型、时长、注意事项）",
-            "tips": "其他温馨提示"
-          }
-        `.trim();
-
-        // 调用豆包API（改用await + Promise封装）
-        const response = await new Promise((resolve, reject) => {
-          wx.request({
-            url: this.DOUBAO_CONFIG.endpoint,
-            method: 'POST',
-            header: {
-              'Content-Type': 'application/json',
-              'Authorization': this.getDoubaoAuthToken()
-            },
-            data: {
-              model: 'doubao-pro',
-              messages: [
-                { role: 'system', content: '你是专业的血糖管理健康顾问，提供科学的饮食和运动建议。' },
-                { role: 'user', content: prompt }
-              ],
-              temperature: 0.7,
-              response_format: { type: 'json_object' }
-            },
-            success: resolve,
-            fail: reject
-          });
-        });
-
-        // 解析响应
-        if (response.statusCode === 200 && response.data.choices?.length > 0) {
-          const adviceContent = response.data.choices[0].message.content;
-          return JSON.parse(adviceContent);
-        } else {
-          throw new Error(`API调用失败：${response.data?.error?.message || '未知错误'}`);
-        }
-      } catch (err) {
-        console.error('豆包API调用出错：', err);
-        // 降级返回默认建议
-        return this.getFallbackAdvice(latestRecord);
+  return new Promise((resolve, reject) => {
+    try {
+      // 3.1 配置智谱API（建议放到环境变量，避免硬编码）
+      const ZHIPU_API_KEY = 'd89cc432787347e58cfdbdacad6fa9fe.hoIA1X9NVV829la7';
+      if (!ZHIPU_API_KEY || !ZHIPU_API_KEY.includes('.')) {
+        reject(new Error('智谱API Key配置错误（格式应为「sk-xxx.xxx」）'));
+        return;
       }
-    };
 
-    // 返回async函数的执行结果（Promise）
-    return asyncFn.call(this);
-  },
+      // 3.2 解析并格式化血糖记录参数（防NaN/空值）
+      const bloodGlucose = parseFloat(record.value) || 5.5; // 默认正常值
+      const measureType = {
+        fasting: '空腹',
+        postMeal: '餐后',
+        bedtime: '睡前'
+      }[record.measureTypeValue] || '随机'; // 兜底随机测量
+      const userType = ['成人', '老人', '孕妇'].includes(record.userType) 
+        ? record.userType 
+        : this.globalData.userInfo.userType || '成人'; // 严格校验用户类型
 
-  // 4. 降级默认建议（保持原逻辑）
-  getFallbackAdvice(record) {
-    const userType = record.userType || this.globalData.userInfo.userType;
-    const status = record.status || 'normal';
-    const baseAdvice = this.globalData.nextMealAdviceConfig[userType]?.[status] || {};
-    
-    const exerciseAdvice = {
-      low: '建议进行轻度运动如散步10-15分钟，避免剧烈运动以防血糖进一步降低',
-      normal: '推荐中等强度运动如快走20-30分钟，有助于血糖稳定',
-      high: '建议餐后1小时进行30分钟快走或太极拳等运动，帮助降低血糖'
-    };
-    
-    return {
-      title: baseAdvice.title || `${status === 'high' ? '血糖偏高' : status === 'low' ? '血糖偏低' : '正常血糖'}建议`,
-      diet: baseAdvice,
-      exercise: exerciseAdvice[status],
-      tips: baseAdvice.tips || '请保持规律监测血糖'
-    };
-  },
+      // 3.3 构造精准Prompt（强制JSON格式，适配GLM-4.6V-Flash的指令遵循性）
+      const prompt = `
+严格遵守以下规则生成JSON字符串，无任何额外内容：
+1. 仅返回JSON，禁止反引号、换行、注释、示例说明；
+2. 字段要求：
+ - title：简短标题（如"血糖偏高"）；
+ - diet：包含mainFood/protein/vegetable/fruit（均为具体饮食建议）；
+ - exercise：具体运动建议（运动类型+时长，如"餐后30分钟快走20分钟"）；
+ - tips：血糖管理小贴士；
+3. 生成依据：血糖值${bloodGlucose}mmol/L，${measureType}测量，${userType}用户；
+4. 血糖判定标准：<3.9mmol/L为偏低，3.9~6.1mmol/L为正常，>6.1mmol/L为偏高。
+
+示例（仅参考结构，需根据实际血糖值生成）：
+{"title":"血糖正常","diet":{"mainFood":"保持粗粮摄入","protein":"适量鸡蛋","vegetable":"多吃菠菜","fruit":"两餐间吃苹果"},"exercise":"餐后30分钟快走20分钟","tips":"规律监测血糖"}
+      `.trim(); // 移除首尾空白，减少无效指令
+
+      // 3.4 调用GLM-4.5V-Flash接口（严格遵循智谱文档规范）
+      wx.request({
+        url: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+        method: 'POST',
+        header: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${ZHIPU_API_KEY}`, // 智谱要求的鉴权格式
+          'X-Request-ID': this.generateNonce().substr(0, 10), // 复用nonce方法，缩短长度
+          'X-Timestamp': this.formatDate(new Date()), // 补充时间戳头（接口规范建议）
+          'X-Nonce': this.generateNonce() // 补充随机nonce（提升请求唯一性）
+        },
+        data: {
+          model: "glm-4v-flash", // 明确指定目标模型
+          messages: [{ 
+            role: "user", 
+            content: prompt 
+          }],
+          temperature: 0.1, // 低随机性，保证结果稳定
+          top_p: 0.9, // 补充top_p参数（文档推荐）
+          stream: false, // 非流式返回
+          result_format: "json", // 强制JSON格式输出
+          max_tokens: 1000, // 限制返回长度，避免冗余
+          stop: [] // 无停止符，确保完整返回
+        },
+        success: (res) => {
+          console.log('GLM-4V-Flash原始响应：', res.data);
+          
+          // 3.5 响应状态码校验（先判断接口是否成功）
+          if (res.statusCode !== 200 || !res.data?.choices?.length) {
+            const errMsg = res.data?.error?.message || `接口返回异常：${res.statusCode}`;
+            console.error('接口返回错误：', errMsg);
+            resolve(this.getFallbackAdvice(record)); // 降级到默认建议
+            return;
+          }
+
+          // 3.6 清洗并解析返回内容（全维度容错）
+          let rawContent = res.data.choices[0].message.content || '';
+          // 清洗规则：移除反引号、代码块标记、空白字符、json前缀
+          rawContent = rawContent
+            .replace(/`/g, '') // 移除所有反引号
+            .replace(/^json/i, '') // 移除开头的json标记
+            .replace(/^\s+|\s+$/g, '') // 移除首尾空白
+            .replace(/[\n\t]/g, ''); // 移除换行/制表符
+
+          // 3.7 安全解析JSON（多层兜底）
+          let advice;
+          try {
+            advice = JSON.parse(rawContent);
+            // 校验核心字段是否存在，不存在则补全
+            if (!advice.title) advice.title = '血糖管理建议';
+            if (!advice.diet) advice.diet = {};
+            // 饮食字段兜底
+            advice.diet.mainFood = advice.diet.mainFood || '优先选择粗粮，控制主食量';
+            advice.diet.protein = advice.diet.protein || '适量摄入优质蛋白（鸡蛋/瘦肉）';
+            advice.diet.vegetable = advice.diet.vegetable || '多吃绿叶蔬菜，每日不少于500g';
+            advice.diet.fruit = advice.diet.fruit || '低糖水果（苹果/柚子），两餐间食用';
+            // 运动建议兜底（核心字段强制保障）
+            advice.exercise = advice.exercise || this._getDefaultExercise(bloodGlucose);
+            advice.tips = advice.tips || '规律监测血糖，保持健康作息';
+          } catch (e) {
+            console.error('JSON解析失败：', e);
+            // 解析失败则降级到默认建议
+            advice = this.getFallbackAdvice(record);
+          }
+
+          resolve(advice);
+        },
+        fail: (err) => {
+          console.error('接口调用失败：', err);
+          // 网络失败直接返回兜底建议
+          resolve(this.getFallbackAdvice(record));
+        }
+      });
+    } catch (err) {
+      console.error('业务逻辑异常：', err);
+      // 代码执行异常兜底
+      resolve(this.getFallbackAdvice(record));
+    }
+  });
+},
+
+// 3.8 辅助方法：根据血糖值生成默认运动建议
+_getDefaultExercise(bloodGlucose) {
+  if (bloodGlucose < 3.9) {
+    return '轻度慢走10分钟，避免空腹运动，及时补充糖分';
+  } else if (bloodGlucose > 6.1) {
+    return '餐后1小时快走30分钟或打太极，避免剧烈运动';
+  } else {
+    return '每日20-30分钟中等强度运动（快走/游泳/瑜伽）';
+  }
+},
+
+// 4. 降级默认建议（完善入参和逻辑）
+getFallbackAdvice(record) {
+  // 入参兜底，避免undefined
+  const userType = record.userType || this.globalData.userInfo.userType || '成人';
+  // 自动判定血糖状态（替代原手动status）
+  const bloodGlucose = parseFloat(record.value) || 5.5;
+  let status = 'normal';
+  if (bloodGlucose < 3.9) status = 'low';
+  else if (bloodGlucose > 6.1) status = 'high';
+
+  // 获取基础配置，兜底空对象
+  const baseAdvice = this.globalData.nextMealAdviceConfig[userType]?.[status] || {};
+  
+  // 运动建议映射
+  const exerciseAdvice = {
+    low: '建议进行轻度运动如散步10-15分钟，避免剧烈运动以防血糖进一步降低',
+    normal: '推荐中等强度运动如快走20-30分钟，有助于血糖稳定',
+    high: '建议餐后1小时进行30分钟快走或太极拳等运动，帮助降低血糖'
+  };
+  
+  // 构造最终兜底建议（确保字段完整性）
+  return {
+    title: baseAdvice.title || `${status === 'high' ? '血糖偏高' : status === 'low' ? '血糖偏低' : '正常血糖'}建议`,
+    diet: {
+      mainFood: baseAdvice.mainFood || '优先选择粗粮，控制主食摄入量',
+      protein: baseAdvice.protein || '适量摄入优质蛋白',
+      vegetable: baseAdvice.vegetable || '多吃绿叶蔬菜',
+      fruit: baseAdvice.fruit || '低糖水果，两餐间食用'
+    },
+    exercise: exerciseAdvice[status],
+    tips: baseAdvice.tips || '请保持规律监测血糖，如有不适及时就医'
+  };
+}
 });

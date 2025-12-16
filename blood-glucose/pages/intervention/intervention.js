@@ -238,13 +238,26 @@ Page({
 
   // 检查下一餐建议
   checkNextMealAdvice() {
-    const latestUnread = app.getLatestUnreadAdvice()
-    const history = app.getMealAdviceHistory()
-    
-    this.setData({
-      hasUnreadAdvice: !!latestUnread,
-      nextMealAdvice: latestUnread || (history.length > 0 ? history[0] : null)
-    })
+    try {
+      const latestUnread = app.getLatestUnreadAdvice();
+      const history = app.getMealAdviceHistory();
+      
+      // 1. 打印未读建议（页面要渲染的核心数据）
+      console.log('【页面渲染-未读建议】：', latestUnread);
+      // 2. 打印运动建议字段（确认是否传递到页面）
+      console.log('【页面渲染-运动建议】：', latestUnread?.advice?.exercise);
+  
+      this.setData({
+        hasUnreadAdvice: !!latestUnread,
+        nextMealAdvice: latestUnread || (history.length > 0 ? history[0] : null)
+      });
+  
+      // 3. 打印页面最终data（排查setData是否生效）
+      console.log('【页面渲染-最终data】：', this.data);
+      console.log('【页面渲染-nextMealAdvice】：', this.data.nextMealAdvice);
+    } catch (err) {
+      console.error('【页面渲染-获取建议失败】：', err);
+    }
   },
 
   // 显示下一餐建议

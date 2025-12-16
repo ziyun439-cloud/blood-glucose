@@ -111,11 +111,11 @@
         <view class="section-title">🍎 水果建议</view>
         <view class="section-content">{{nextMealAdvice.advice.fruit}}</view>
       </view>
-
-      <view class="exercise-detail-section">
-        <view class="section-label">🏃 运动建议</view>
-        <view class="exercise-content">{{nextMealAdvice.advice.exercise}}</view>
-      </view>
+      
+    <view class="exercise-detail-section">
+      <view class="section-label">🏃 运动建议</view>
+      <view class="section-content">{{nextMealAdvice.advice.exercise}}</view>
+    </view>
       
       <view class="advice-detail-section">
         <view class="section-title">💡 温馨提示</view>
